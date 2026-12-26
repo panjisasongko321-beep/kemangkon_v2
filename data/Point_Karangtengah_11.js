@@ -1,0 +1,33 @@
+var json_Point_Karangtengah_11 = {
+"type": "FeatureCollection",
+"name": "Point_Karangtengah_11",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{"type":"Feature","properties":{"fid":1.0,"Point":"MIM 1 Karangtengah"},"geometry":{"type":"Point","coordinates":[109.349872243107924,-7.44190748535752]}},
+{"type":"Feature","properties":{"fid":2.0,"Point":"SMP 8 Kemangkon"},"geometry":{"type":"Point","coordinates":[109.347885554048105,-7.441256247035016]}},
+{"type":"Feature","properties":{"fid":3.0,"Point":"SDN 1 Karangtengah"},"geometry":{"type":"Point","coordinates":[109.347856701717362,-7.440201076082098]}},
+{"type":"Feature","properties":{"fid":4.0,"Point":"Masjid"},"geometry":{"type":"Point","coordinates":[109.348211173209322,-7.440967723727577]}},
+{"type":"Feature","properties":{"fid":5.0,"Point":"BalaiDesa"},"geometry":{"type":"Point","coordinates":[109.34812461621712,-7.442628793626117]}},
+{"type":"Feature","properties":{"fid":6.0,"Point":"Masjid"},"geometry":{"type":"Point","coordinates":[109.351496217152629,-7.442686498287603]}},
+{"type":"Feature","properties":{"fid":7.0,"Point":"Toko"},"geometry":{"type":"Point","coordinates":[109.348255482145817,-7.440042388263001]}},
+{"type":"Feature","properties":{"fid":8.0,"Point":"Puskesmas"},"geometry":{"type":"Point","coordinates":[109.348317308568824,-7.440263932945502]}},
+{"type":"Feature","properties":{"fid":9.0,"Point":"Pemakaman"},"geometry":{"type":"Point","coordinates":[109.341833777674495,-7.44073793552201]}},
+{"type":"Feature","properties":{"fid":10.0,"Point":"Pemakaman"},"geometry":{"type":"Point","coordinates":[109.350172101259488,-7.441663270986579]}},
+{"type":"Feature","properties":{"fid":11.0,"Point":"RumahSaya"},"geometry":{"type":"Point","coordinates":[109.349137539114281,-7.442007438074739]}},
+{"type":"Feature","properties":{"fid":12.0,"Point":"Rumah_RT"},"geometry":{"type":"Point","coordinates":[109.349018008029773,-7.441970342220926]}},
+{"type":"Feature","properties":{"fid":13.0,"Point":"Rumah_RW"},"geometry":{"type":"Point","coordinates":[109.349042738598982,-7.44223001319762]}},
+{"type":"Feature","properties":{"fid":14.0,"Point":"Mushola"},"geometry":{"type":"Point","coordinates":[109.345864860455563,-7.44103058059098]}},
+{"type":"Feature","properties":{"fid":15.0,"Point":"Bakul Kopi"},"geometry":{"type":"Point","coordinates":[109.347338788699915,-7.440329017992987]}},
+{"type":"Feature","properties":{"fid":16.0,"Point":"Konter"},"geometry":{"type":"Point","coordinates":[109.348662606334457,-7.442070758324672]}},
+{"type":"Feature","properties":{"fid":17.0,"Point":"Masjid Darussalam"},"geometry":{"type":"Point","coordinates":[109.342868471607943,-7.441530907413358]}},
+{"type":"Feature","properties":{"fid":18.0,"Point":"Sekolah"},"geometry":{"type":"Point","coordinates":[109.344454344075061,-7.44044195872422]}},
+{"type":"Feature","properties":{"fid":19.0,"Point":"Mushola"},"geometry":{"type":"Point","coordinates":[109.348782779092062,-7.442333040018834]}},
+{"type":"Feature","properties":{"fid":20.0,"Point":"Rumah Agen Gas LPG"},"geometry":{"type":"Point","coordinates":[109.348800620450177,-7.442103632057997]}},
+{"type":"Feature","properties":{"fid":21.0,"Point":"Selipan padi"},"geometry":{"type":"Point","coordinates":[109.351730925240588,-7.447791102492482]}},
+{"type":"Feature","properties":{"fid":22.0,"Point":"Lapangan"},"geometry":{"type":"Point","coordinates":[109.347516992536441,-7.442804706974062]}},
+{"type":"Feature","properties":{"fid":23.0,"Point":"Lapangan"},"geometry":{"type":"Point","coordinates":[109.344465266546734,-7.441512906422434]}},
+{"type":"Feature","properties":{"fid":24.0,"Point":"Warung Makan"},"geometry":{"type":"Point","coordinates":[109.348050152416846,-7.439981500300617]}},
+{"type":"Feature","properties":{"fid":25.0,"Point":"Rumah Kades"},"geometry":{"type":"Point","coordinates":[109.348130518526943,-7.440443566183188]}},
+{"type":"Feature","properties":{"fid":26.0,"Point":"Warung Makan"},"geometry":{"type":"Point","coordinates":[109.348487703838828,-7.441743796313092]}}
+]
+}
