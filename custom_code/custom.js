@@ -61,14 +61,11 @@
       },
     },
 
-    // Batas Skala Maksimal Penampil Layer (Scale-Dependent Visibility)
-    scaleVisibility: {
-      poi: 25000,
-      areaPoly: 25000,
-      roads: 25000,
-      buildings: 15000,
-      labels: 80000,
-    },
+    // Ambang Zoom Otomatis:
+    // - Zoom < 15.5  -> Tampil Poligon 5 Desa (+ label), sembunyikan detail
+    // - Zoom >= 15.5 -> Poligon 5 Desa HILANG, muncul Bangunan (Poly), Jalan (Line), Area RW, & Point
+    detailZoomThreshold: 15.5,
+    labelsMaxZoomHide: 11.5,
 
     // Mode Analisis (Choropleth) 5-Step Ramps
     choroplethModes: {
@@ -355,7 +352,7 @@
     zoomControl: false,
     preferCanvas: true,
     minZoom: 11,
-    maxZoom: 20,
+    maxZoom: 21,
     zoomSnap: 0.5,
     zoomDelta: 0.5,
     wheelPxPerZoomLevel: 90,
@@ -371,35 +368,29 @@
   map.createPane('pane-roads').style.zIndex = 425;
   map.createPane('pane-poi').style.zIndex = 450;
 
-  const esriAttribution = '&copy; Esri, HERE, Garmin, OpenStreetMap contributors';
+  const googleAttribution = '&copy; Google Maps';
+  const googleSubdomains = ['mt0', 'mt1', 'mt2', 'mt3'];
   const basemaps = {
-    explore: L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-      { maxNativeZoom: 19, maxZoom: 20, attribution: esriAttribution }
+    google_roadmap: L.tileLayer(
+      'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+      { maxNativeZoom: 20, maxZoom: 21, subdomains: googleSubdomains, attribution: googleAttribution }
     ),
-    osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxNativeZoom: 19,
-      maxZoom: 20,
-      attribution: '&copy; OpenStreetMap contributors',
-    }),
-    satellite: L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      { maxNativeZoom: 19, maxZoom: 20, attribution: '&copy; Esri World Imagery' }
+    google_terrain: L.tileLayer(
+      'https://{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}',
+      { maxNativeZoom: 20, maxZoom: 21, subdomains: googleSubdomains, attribution: googleAttribution }
     ),
-    dark: L.layerGroup([
-      L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-        { maxNativeZoom: 16, maxZoom: 20, attribution: esriAttribution }
-      ),
-      L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-        { maxNativeZoom: 16, maxZoom: 20, attribution: esriAttribution }
-      ),
-    ]),
+    google_satellite: L.tileLayer(
+      'https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+      { maxNativeZoom: 20, maxZoom: 21, subdomains: googleSubdomains, attribution: googleAttribution }
+    ),
+    google_hybrid: L.tileLayer(
+      'https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+      { maxNativeZoom: 20, maxZoom: 21, subdomains: googleSubdomains, attribution: googleAttribution }
+    ),
   };
 
-  let activeBasemapKey = 'explore';
-  basemaps.explore.addTo(map);
+  let activeBasemapKey = 'google_roadmap';
+  basemaps.google_roadmap.addTo(map);
 
   L.control.scale({
     position: 'bottomleft',
@@ -418,7 +409,7 @@
   }
 
   function isDarkMode() {
-    return activeBasemapKey === 'dark' || activeBasemapKey === 'satellite';
+    return activeBasemapKey === 'google_satellite' || activeBasemapKey === 'google_hybrid';
   }
 
   // ------------------------------------------------------------------------
@@ -427,13 +418,13 @@
   const layerState = {
     kecamatan: true,
     desa: true,
-    poi: false,
-    areaPoly: false,
-    buildings: false,
+    poi: true,
+    areaPoly: true,
+    buildings: true,
     roads: {},
   };
   CONFIG.roadLayerDefs.forEach((def) => {
-    layerState.roads[def.id] = false;
+    layerState.roads[def.id] = true;
   });
 
   let activeChoropleth = 'admin';
@@ -795,7 +786,9 @@
   renderFilteredPois();
 
   // ------------------------------------------------------------------------
-  // 8. SINKRONISASI VISIBILITAS LAYER BERDASARKAN SKALA / ZOOM
+  // 8. SINKRONISASI VISIBILITAS LAYER BERDASARKAN ZOOM
+  //    - Zoom < 15.5  : Tampilkan poligon 5 Desa, sembunyikan Bangunan/Line/Area/Point
+  //    - Zoom >= 15.5 : Poligon 5 Desa HILANG, tampilkan Bangunan (Poly), Jalan (Line), Area RW, & Point
   // ------------------------------------------------------------------------
   function setLayerVisibility(lyr, show) {
     if (!lyr) return;
@@ -803,73 +796,76 @@
     else if (!show && map.hasLayer(lyr)) map.removeLayer(lyr);
   }
 
-  function syncScaleDependentLayers() {
-    const scale = getCurrentMapScale();
-    document.getElementById('scale-readout-text').textContent = formatScaleText(scale);
+  function isDetailZoom() {
+    return map.getZoom() >= CONFIG.detailZoomThreshold;
+  }
 
-    // Label desa disembunyikan saat zoom terlalu jauh
-    document.body.classList.toggle('labels-zoom-hidden', scale > CONFIG.scaleVisibility.labels);
+  function syncScaleDependentLayers() {
+    const zoom = map.getZoom();
+    const scale = getCurrentMapScale();
+    const detailMode = isDetailZoom();
+
+    document.getElementById('scale-readout-text').textContent =
+      'z' + formatNumberID(zoom, zoom % 1 === 0 ? 0 : 1) + ' • ' + formatScaleText(scale);
+
+    // Label desa hanya muncul saat zoom out dan poligon desa tampil
+    document.body.classList.toggle(
+      'labels-zoom-hidden',
+      detailMode || zoom < CONFIG.labelsMaxZoomHide
+    );
 
     // Update Zoom In / Zoom Out disabled state
-    document.getElementById('btn-zoom-in').disabled = map.getZoom() >= map.getMaxZoom();
-    document.getElementById('btn-zoom-out').disabled = map.getZoom() <= map.getMinZoom();
+    document.getElementById('btn-zoom-in').disabled = zoom >= map.getMaxZoom();
+    document.getElementById('btn-zoom-out').disabled = zoom <= map.getMinZoom();
 
-    // Kecamatan & Desa
+    // Batas Kecamatan selalu mengikuti switch-nya
     setLayerVisibility(kecamatanLayer, layerState.kecamatan);
-    setLayerVisibility(desaGroup, layerState.desa);
 
-    // Cek setiap layer scale-dependent
-    const poiOk = scale <= CONFIG.scaleVisibility.poi;
-    const areaOk = scale <= CONFIG.scaleVisibility.areaPoly;
-    const roadsOk = scale <= CONFIG.scaleVisibility.roads;
-    const bldgOk = scale <= CONFIG.scaleVisibility.buildings;
-
-    setLayerVisibility(poiGroup, layerState.poi && poiOk);
-    setLayerVisibility(areaPolyLayer, layerState.areaPoly && areaOk);
-    setLayerVisibility(buildingsGroup, layerState.buildings && bldgOk);
+    // Saat zoom IN (>= 15.5): poligon desa HILANG, layer detail MUNCUL
+    setLayerVisibility(desaGroup, layerState.desa && !detailMode);
+    setLayerVisibility(poiGroup, layerState.poi && detailMode);
+    setLayerVisibility(areaPolyLayer, layerState.areaPoly && detailMode);
+    setLayerVisibility(buildingsGroup, layerState.buildings && detailMode);
 
     let anyRoadChecked = false;
     CONFIG.roadLayerDefs.forEach((def) => {
       const checked = Boolean(layerState.roads[def.id]);
       if (checked) anyRoadChecked = true;
-      setLayerVisibility(roadLayersById[def.id], checked && roadsOk);
+      setLayerVisibility(roadLayersById[def.id], checked && detailMode);
     });
 
-    // Update status peringatan pada badge skala
-    const overLimit =
-      (layerState.poi && !poiOk) ||
-      (layerState.areaPoly && !areaOk) ||
-      (anyRoadChecked && !roadsOk) ||
-      (layerState.buildings && !bldgOk);
+    const anyDetailChecked =
+      layerState.poi || layerState.areaPoly || layerState.buildings || anyRoadChecked;
 
     const scalePill = document.getElementById('scale-readout');
-    scalePill.classList.toggle('is-over-limit', overLimit);
+    scalePill.classList.toggle('is-over-limit', !detailMode && anyDetailChecked);
 
     document.querySelectorAll('.scale-hint-badge').forEach((badge) => {
-      const key = badge.dataset.layerScale;
-      const maxS = Number(badge.dataset.maxScale);
-      const isChecked =
-        key === 'poi'
-          ? layerState.poi
-          : key === 'areaPoly'
-            ? layerState.areaPoly
-            : key === 'roads'
-              ? anyRoadChecked
-              : key === 'buildings'
-                ? layerState.buildings
-                : false;
-      badge.classList.toggle('is-zoom-hidden', isChecked && scale > maxS);
+      const key = badge.dataset.layerZoom;
+      if (key === 'desa') {
+        badge.classList.toggle('is-zoom-hidden', layerState.desa && detailMode);
+      } else {
+        const isChecked =
+          key === 'poi'
+            ? layerState.poi
+            : key === 'areaPoly'
+              ? layerState.areaPoly
+              : key === 'roads'
+                ? anyRoadChecked
+                : key === 'buildings'
+                  ? layerState.buildings
+                  : false;
+        badge.classList.toggle('is-zoom-hidden', isChecked && !detailMode);
+      }
     });
   }
 
   map.on('zoomend moveend', syncScaleDependentLayers);
 
-  function ensureZoomForScale(targetScale, label) {
-    const curScale = getCurrentMapScale();
-    if (curScale > targetScale) {
-      const z = getZoomForScale(targetScale);
-      map.flyTo(map.getCenter(), z, { duration: 0.65 });
-      showToast('Memperbesar ke 1:' + formatNumberID(targetScale) + ' untuk ' + label);
+  function ensureDetailZoom(label) {
+    if (!isDetailZoom()) {
+      map.flyTo(map.getCenter(), 16, { duration: 0.65 });
+      showToast('Zoom In ke z16: poligon desa disembunyikan, menampilkan ' + label);
     }
   }
 
@@ -1006,7 +1002,7 @@
               '</div>' +
             '</div>' +
             '<span class="ios-switch" style="transform:scale(0.86);">' +
-              '<input type="checkbox" class="toggle-road-item" data-road-id="' + def.id + '" />' +
+              '<input type="checkbox" class="toggle-road-item" data-road-id="' + def.id + '"' + (layerState.roads[def.id] ? ' checked' : '') + ' />' +
               '<span class="ios-switch-track"></span>' +
             '</span>' +
           '</label>'
@@ -1018,13 +1014,14 @@
       inp.addEventListener('change', () => {
         const id = inp.dataset.roadId;
         layerState.roads[id] = inp.checked;
-        if (inp.checked) ensureZoomForScale(CONFIG.scaleVisibility.roads, 'Jaringan Jalan');
+        if (inp.checked) ensureDetailZoom('Jaringan Jalan');
         syncRoadMasterCheckbox();
         syncScaleDependentLayers();
         updateLegend();
         updateDetailActionButtons();
       });
     });
+    syncRoadMasterCheckbox();
   }
 
   function syncRoadMasterCheckbox() {
@@ -1190,7 +1187,7 @@
         paddingTopLeft: isMobile ? [20, 48] : [388, 36],
         paddingBottomRight: isMobile ? [20, 260] : [360, 48],
         duration: 0.7,
-        maxZoom: 16,
+        maxZoom: 15,
       });
     }
   }
@@ -1273,7 +1270,7 @@
     map.fitBounds(targetBounds, {
       paddingTopLeft: isMobile ? [18, 42] : [388, 28],
       paddingBottomRight: isMobile ? [18, 170] : [64, 36],
-      maxZoom: 15,
+      maxZoom: 14.5,
     });
   }
 
@@ -1323,7 +1320,7 @@
   document.getElementById('toggle-poi').addEventListener('change', (e) => {
     layerState.poi = e.target.checked;
     document.getElementById('poi-filter-box').classList.toggle('hidden', !e.target.checked);
-    if (e.target.checked) ensureZoomForScale(CONFIG.scaleVisibility.poi, 'Fasilitas & POI');
+    if (e.target.checked) ensureDetailZoom('Fasilitas & POI');
     syncScaleDependentLayers();
     updateLegend();
     updateDetailActionButtons();
@@ -1331,9 +1328,10 @@
   document.getElementById('toggle-area-poly').addEventListener('change', (e) => {
     layerState.areaPoly = e.target.checked;
     if (e.target.checked) {
-      ensureZoomForScale(CONFIG.scaleVisibility.areaPoly, 'Area RW & Lahan');
       if (areaPolyLayer.getBounds().isValid()) {
-        map.flyToBounds(areaPolyLayer.getBounds(), { maxZoom: 16, padding: [60, 60], duration: 0.65 });
+        map.flyToBounds(areaPolyLayer.getBounds(), { maxZoom: 16.5, padding: [60, 60], duration: 0.65 });
+      } else {
+        ensureDetailZoom('Area RW & Lahan');
       }
     }
     syncScaleDependentLayers();
@@ -1341,7 +1339,7 @@
   });
   document.getElementById('toggle-buildings').addEventListener('change', (e) => {
     layerState.buildings = e.target.checked;
-    if (e.target.checked) ensureZoomForScale(CONFIG.scaleVisibility.buildings, 'Bangunan');
+    if (e.target.checked) ensureDetailZoom('Bangunan');
     syncScaleDependentLayers();
     updateLegend();
     updateDetailActionButtons();
@@ -1352,7 +1350,7 @@
       layerState.roads[def.id] = on;
     });
     document.querySelectorAll('.toggle-road-item').forEach((inp) => (inp.checked = on));
-    if (on) ensureZoomForScale(CONFIG.scaleVisibility.roads, 'Jaringan Jalan');
+    if (on) ensureDetailZoom('Jaringan Jalan');
     syncScaleDependentLayers();
     updateLegend();
     updateDetailActionButtons();
@@ -1366,19 +1364,21 @@
     icon.style.transform = isHidden ? '' : 'rotate(90deg)';
   });
 
-  // Scale hint badges click-to-zoom
+  // Scale / zoom hint badges click-to-zoom
   document.querySelectorAll('.scale-hint-badge').forEach((badge) => {
     badge.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const maxS = Number(badge.dataset.maxScale || 20000);
-      ensureZoomForScale(maxS, 'menampilkan layer');
+      const targetZ = Number(badge.dataset.targetZoom || 16);
+      map.flyTo(map.getCenter(), targetZ, { duration: 0.6 });
     });
   });
 
   document.getElementById('scale-readout').addEventListener('click', () => {
-    if (document.getElementById('scale-readout').classList.contains('is-over-limit')) {
-      ensureZoomForScale(CONFIG.scaleVisibility.buildings, 'semua layer detail');
+    if (isDetailZoom()) {
+      map.flyTo(map.getCenter(), 14, { duration: 0.6 });
+    } else {
+      map.flyTo(map.getCenter(), 16, { duration: 0.6 });
     }
   });
 
@@ -1388,10 +1388,8 @@
     const isActive = layerState.poi && poiDesaFilter === selectedDesa;
     if (isActive) {
       poiDesaFilter = null;
-      layerState.poi = false;
-      document.getElementById('toggle-poi').checked = false;
-      document.getElementById('poi-filter-box').classList.add('hidden');
       document.getElementById('poi-desa-filter-banner').classList.add('hidden');
+      showToast('Filter titik dilepas — menampilkan semua desa.');
     } else {
       poiDesaFilter = selectedDesa;
       layerState.poi = true;
@@ -1399,7 +1397,7 @@
       document.getElementById('poi-filter-box').classList.remove('hidden');
       document.getElementById('poi-desa-filter-banner').classList.remove('hidden');
       document.getElementById('poi-desa-filter-label').textContent = 'Filter: Desa ' + selectedDesa;
-      ensureZoomForScale(CONFIG.scaleVisibility.poi, 'Titik ' + selectedDesa);
+      ensureDetailZoom('Titik ' + selectedDesa);
     }
     renderFilteredPois();
     syncScaleDependentLayers();
@@ -1418,12 +1416,20 @@
     if (!selectedDesa) return;
     const desaRoadIds = CONFIG.roadLayerDefs.filter((d) => d.desa === selectedDesa).map((d) => d.id);
     const anyOn = desaRoadIds.some((id) => layerState.roads[id]);
-    desaRoadIds.forEach((id) => {
-      layerState.roads[id] = !anyOn;
-      const inp = document.querySelector('.toggle-road-item[data-road-id="' + id + '"]');
-      if (inp) inp.checked = !anyOn;
-    });
-    if (!anyOn) ensureZoomForScale(CONFIG.scaleVisibility.roads, 'Jalan ' + selectedDesa);
+    if (!anyOn || !isDetailZoom()) {
+      desaRoadIds.forEach((id) => {
+        layerState.roads[id] = true;
+        const inp = document.querySelector('.toggle-road-item[data-road-id="' + id + '"]');
+        if (inp) inp.checked = true;
+      });
+      ensureDetailZoom('Jalan ' + selectedDesa);
+    } else {
+      desaRoadIds.forEach((id) => {
+        layerState.roads[id] = false;
+        const inp = document.querySelector('.toggle-road-item[data-road-id="' + id + '"]');
+        if (inp) inp.checked = false;
+      });
+    }
     syncRoadMasterCheckbox();
     syncScaleDependentLayers();
     updateLegend();
@@ -1432,9 +1438,14 @@
 
   document.getElementById('detail-show-buildings-btn').addEventListener('click', () => {
     if (!selectedDesa) return;
-    layerState.buildings = !layerState.buildings;
-    document.getElementById('toggle-buildings').checked = layerState.buildings;
-    if (layerState.buildings) ensureZoomForScale(CONFIG.scaleVisibility.buildings, 'Bangunan');
+    if (!layerState.buildings || !isDetailZoom()) {
+      layerState.buildings = true;
+      document.getElementById('toggle-buildings').checked = true;
+      ensureDetailZoom('Bangunan');
+    } else {
+      layerState.buildings = false;
+      document.getElementById('toggle-buildings').checked = false;
+    }
     syncScaleDependentLayers();
     updateLegend();
     updateDetailActionButtons();
@@ -1627,7 +1638,7 @@
         renderPoiCategoryChips();
         renderFilteredPois();
         const ll = item.marker.getLatLng();
-        map.flyTo(ll, Math.max(16.5, getZoomForScale(CONFIG.scaleVisibility.poi)), { duration: 0.65 });
+        map.flyTo(ll, 17, { duration: 0.65 });
         setTimeout(() => {
           syncScaleDependentLayers();
           item.marker.openPopup();

@@ -245,7 +245,7 @@
           <h2 id="heading-layers" class="text-[11px] font-semibold uppercase tracking-wider ios-text-secondary">
             Lapisan Peta
           </h2>
-          <span class="text-[10.5px] ios-text-tertiary">Default: Batas Saja</span>
+          <span class="text-[10px] font-semibold ios-text-tertiary">Auto Zoom z15.5</span>
         </div>
 
         <div class="ios-group">
@@ -274,13 +274,16 @@
               </span>
               <div class="min-w-0">
                 <div class="text-[12.5px] font-semibold ios-text-primary truncate">Batas 5 Desa</div>
-                <div class="text-[10.5px] ios-text-secondary truncate">5 Poligon &amp; Label Wilayah</div>
+                <div class="text-[10.5px] ios-text-secondary truncate">Tampil saat Zoom Out (&lt; z15.5)</div>
               </div>
             </div>
-            <span class="ios-switch">
-              <input type="checkbox" id="toggle-desa" checked />
-              <span class="ios-switch-track"></span>
-            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" class="scale-hint-badge" data-layer-zoom="desa" data-target-zoom="14" title="Tampil pada zoom &lt; 15.5 — klik untuk zoom out">&lt; z15.5</button>
+              <label class="ios-switch" aria-label="Aktifkan atau nonaktifkan batas 5 desa">
+                <input type="checkbox" id="toggle-desa" checked />
+                <span class="ios-switch-track"></span>
+              </label>
+            </div>
           </label>
 
           <!-- Optional OFF: Fasilitas & POI (Point) -->
@@ -296,15 +299,15 @@
                 </div>
               </label>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" class="scale-hint-badge" data-layer-scale="poi" data-max-scale="25000" title="Aktif pada skala ≤ 1:25.000 — klik untuk perbesar">≤ 1:25k</button>
+                <button type="button" class="scale-hint-badge" data-layer-zoom="poi" data-target-zoom="16" title="Aktif saat zoom in ≥ 15.5 — klik untuk perbesar">≥ z15.5</button>
                 <label class="ios-switch" aria-label="Aktifkan atau nonaktifkan fasilitas dan POI">
-                  <input type="checkbox" id="toggle-poi" />
+                  <input type="checkbox" id="toggle-poi" checked />
                   <span class="ios-switch-track"></span>
                 </label>
               </div>
             </div>
 
-            <div id="poi-filter-box" class="hidden px-3 pb-2.5 pt-1 ios-hairline-t">
+            <div id="poi-filter-box" class="px-3 pb-2.5 pt-1 ios-hairline-t">
               <div id="poi-desa-filter-banner" class="hidden mb-2 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[10px]">
                 <span id="poi-desa-filter-label" class="text-[11px] font-semibold"></span>
                 <button id="btn-poi-show-all" type="button" class="text-[11px] font-bold ios-blue-text min-h-[28px] px-1.5 cursor-pointer">Semua</button>
@@ -327,9 +330,9 @@
                 </div>
               </label>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" class="scale-hint-badge" data-layer-scale="areaPoly" data-max-scale="25000" title="Aktif pada skala ≤ 1:25.000 — klik untuk perbesar">≤ 1:25k</button>
+                <button type="button" class="scale-hint-badge" data-layer-zoom="areaPoly" data-target-zoom="16" title="Aktif saat zoom in ≥ 15.5 — klik untuk perbesar">≥ z15.5</button>
                 <label class="ios-switch" aria-label="Aktifkan atau nonaktifkan area RW dan lahan Karangtengah">
-                  <input type="checkbox" id="toggle-area-poly" />
+                  <input type="checkbox" id="toggle-area-poly" checked />
                   <span class="ios-switch-track"></span>
                 </label>
               </div>
@@ -356,9 +359,9 @@
                 </div>
               </button>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" class="scale-hint-badge" data-layer-scale="roads" data-max-scale="25000" title="Aktif pada skala ≤ 1:25.000 — klik untuk perbesar">≤ 1:25k</button>
+                <button type="button" class="scale-hint-badge" data-layer-zoom="roads" data-target-zoom="16" title="Aktif saat zoom in ≥ 15.5 — klik untuk perbesar">≥ z15.5</button>
                 <label class="ios-switch" aria-label="Aktifkan atau nonaktifkan semua jaringan jalan">
-                  <input type="checkbox" id="toggle-roads-all" />
+                  <input type="checkbox" id="toggle-roads-all" checked />
                   <span class="ios-switch-track"></span>
                 </label>
               </div>
@@ -382,9 +385,9 @@
                 </div>
               </label>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" class="scale-hint-badge" data-layer-scale="buildings" data-max-scale="15000" title="Aktif pada skala ≤ 1:15.000 — klik untuk perbesar">≤ 1:15k</button>
+                <button type="button" class="scale-hint-badge" data-layer-zoom="buildings" data-target-zoom="16" title="Aktif saat zoom in ≥ 15.5 — klik untuk perbesar">≥ z15.5</button>
                 <label class="ios-switch" aria-label="Aktifkan atau nonaktifkan lapisan bangunan">
-                  <input type="checkbox" id="toggle-buildings" />
+                  <input type="checkbox" id="toggle-buildings" checked />
                   <span class="ios-switch-track"></span>
                 </label>
               </div>
@@ -483,40 +486,40 @@
   >
     <div class="flex items-center justify-between mb-2.5">
       <span class="text-[13px] font-bold ios-text-primary">Pilih Peta</span>
-      <span class="text-[10.5px] font-medium ios-text-secondary">Apple Maps Style</span>
+      <span class="text-[10.5px] font-medium ios-text-secondary">Google Maps</span>
     </div>
 
     <div class="grid grid-cols-2 gap-2" id="basemap-switcher">
-      <button type="button" data-basemap="explore" class="basemap-btn active rounded-[13px] p-2.5 text-left border-2 border-[#007AFF] bg-[#007AFF]/10 transition-all cursor-pointer">
-        <div class="w-full h-9 rounded-lg bg-gradient-to-br from-[#DDF3E4] via-[#F2F2EC] to-[#D4E7FA] border border-black/10 mb-1.5 flex items-center justify-center">
+      <button type="button" data-basemap="google_roadmap" class="basemap-btn active rounded-[13px] p-2.5 text-left border-2 border-[#007AFF] bg-[#007AFF]/10 transition-all cursor-pointer">
+        <div class="w-full h-9 rounded-lg bg-gradient-to-br from-[#E6F4EA] via-[#F8F9FA] to-[#E8F0FE] border border-black/10 mb-1.5 flex items-center justify-center">
           <i data-lucide="map" class="w-4 h-4 text-[#007AFF]"></i>
         </div>
-        <div class="text-[12px] font-bold ios-text-primary">Jelajahi</div>
-        <div class="text-[10px] ios-text-secondary">Esri Street</div>
+        <div class="text-[12px] font-bold ios-text-primary">Peta Jalan</div>
+        <div class="text-[10px] ios-text-secondary">Google Maps</div>
       </button>
 
-      <button type="button" data-basemap="osm" class="basemap-btn rounded-[13px] p-2.5 text-left border border-black/10 hover:border-[#007AFF]/50 transition-all cursor-pointer">
-        <div class="w-full h-9 rounded-lg bg-gradient-to-br from-[#F4F0E6] to-[#DDECC8] border border-black/10 mb-1.5 flex items-center justify-center">
-          <i data-lucide="globe" class="w-4 h-4 ios-text-secondary"></i>
+      <button type="button" data-basemap="google_terrain" class="basemap-btn rounded-[13px] p-2.5 text-left border border-black/10 hover:border-[#007AFF]/50 transition-all cursor-pointer">
+        <div class="w-full h-9 rounded-lg bg-gradient-to-br from-[#D8EBD3] via-[#F0EAD6] to-[#CFE2F3] border border-black/10 mb-1.5 flex items-center justify-center">
+          <i data-lucide="mountain" class="w-4 h-4 text-[#1E8E3E]"></i>
         </div>
-        <div class="text-[12px] font-bold ios-text-primary">Standar</div>
-        <div class="text-[10px] ios-text-secondary">OpenStreetMap</div>
+        <div class="text-[12px] font-bold ios-text-primary">Medan</div>
+        <div class="text-[10px] ios-text-secondary">Google Terrain</div>
       </button>
 
-      <button type="button" data-basemap="satellite" class="basemap-btn rounded-[13px] p-2.5 text-left border border-black/10 hover:border-[#007AFF]/50 transition-all cursor-pointer">
+      <button type="button" data-basemap="google_satellite" class="basemap-btn rounded-[13px] p-2.5 text-left border border-black/10 hover:border-[#007AFF]/50 transition-all cursor-pointer">
         <div class="w-full h-9 rounded-lg bg-gradient-to-br from-[#1F3D2B] via-[#2B4C3B] to-[#172821] border border-black/10 mb-1.5 flex items-center justify-center">
           <i data-lucide="satellite" class="w-4 h-4 text-white"></i>
         </div>
         <div class="text-[12px] font-bold ios-text-primary">Satelit</div>
-        <div class="text-[10px] ios-text-secondary">Citra Udara</div>
+        <div class="text-[10px] ios-text-secondary">Google Imagery</div>
       </button>
 
-      <button type="button" data-basemap="dark" class="basemap-btn rounded-[13px] p-2.5 text-left border border-black/10 hover:border-[#007AFF]/50 transition-all cursor-pointer">
-        <div class="w-full h-9 rounded-lg bg-gradient-to-br from-[#1C1C1E] to-[#2C2C2E] border border-white/10 mb-1.5 flex items-center justify-center">
-          <i data-lucide="moon" class="w-4 h-4 text-[#0A84FF]"></i>
+      <button type="button" data-basemap="google_hybrid" class="basemap-btn rounded-[13px] p-2.5 text-left border border-black/10 hover:border-[#007AFF]/50 transition-all cursor-pointer">
+        <div class="w-full h-9 rounded-lg bg-gradient-to-br from-[#1C2E26] via-[#263B32] to-[#1A252F] border border-white/10 mb-1.5 flex items-center justify-center">
+          <i data-lucide="layers" class="w-4 h-4 text-[#5AC8FA]"></i>
         </div>
-        <div class="text-[12px] font-bold ios-text-primary">Gelap</div>
-        <div class="text-[10px] ios-text-secondary">Esri Dark Gray</div>
+        <div class="text-[12px] font-bold ios-text-primary">Hibrida</div>
+        <div class="text-[10px] ios-text-secondary">Satelit + Label</div>
       </button>
     </div>
   </div>
@@ -650,12 +653,12 @@
     id="scale-readout"
     role="button"
     tabindex="0"
-    aria-label="Skala peta saat ini"
+    aria-label="Skala dan zoom peta saat ini"
     class="fixed z-[460] ios-glass-sm rounded-full px-3 py-1.5 text-[11px] font-bold ios-text-primary flex items-center gap-1.5 pointer-events-auto cursor-pointer"
-    title="Skala peta saat ini (klik untuk perbesar ke 1:20.000 jika layer detail tersembunyi)"
+    title="Klik untuk toggle tampilan Desa (zoom out) vs Bangunan &amp; Jalan (zoom in ≥ 15.5)"
   >
     <i data-lucide="ruler" class="w-3.5 h-3.5 text-[#007AFF] shrink-0"></i>
-    <span id="scale-readout-text">1 : -</span>
+    <span id="scale-readout-text">z- • 1 : -</span>
   </div>
 
   <!-- Bottom-Right Compact iOS Frosted Legend -->
@@ -790,6 +793,6 @@
   <script src="./data/areaGambarsari_poly_25.js"></script>
 
   <!-- WebGIS Application Logic -->
-  <script src="./custom_code/custom.js?v=20261226-kmk1"></script>
+  <script src="./custom_code/custom.js?v=20261226-kmk2"></script>
 </body>
 </html>
