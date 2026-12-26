@@ -96,8 +96,8 @@
         label: 'Sebaran Fasilitas',
         legendTitle: 'Jumlah Titik / POI',
         colors: ['#E3F2FD', '#90CAF9', '#42A5F5', '#1565C0', '#0D47A1'],
-        breaks: [1, 2, 10, 20],
-        minLabel: '0 titik',
+        breaks: [6, 7, 10, 20],
+        minLabel: '≤ 5 titik',
         maxLabel: '≥ 20 titik',
       },
     },
@@ -270,7 +270,10 @@
   }
   ingestPoints(window.json_Point_Karangtengah_11, 'Karangtengah', 'Point Lokal Karangtengah', 'Point');
   ingestPoints(window.json_areaKarangtengah_point_13, 'Karangtengah', 'Point OSM Karangtengah', 'name');
-  ingestPoints(window.json_areaMuntang_point_16, 'Muntang', 'Point OSM Muntang', 'name');
+  ingestPoints(window.json_areaMuntang_point_16, 'Muntang', 'Point Desa Muntang', 'name');
+  ingestPoints(window.json_areaSumilir_point_26, 'Sumilir', 'Point Desa Sumilir', 'name');
+  ingestPoints(window.json_areaKalialang_point_21, 'Kalialang', 'Point Desa Kalialang', 'name');
+  ingestPoints(window.json_areaGambarsari_point_24, 'Gambarsari', 'Point Desa Gambarsari', 'name');
 
   // Area & RW Polygon Karangtengah
   const areaPolyData = window.json_Poly_Karangtengah_10 || { type: 'FeatureCollection', features: [] };
@@ -757,8 +760,10 @@
     });
 
     const extraRows = [];
+    if (p.addr_stree) extraRows.push('<div><strong>Alamat:</strong> ' + escapeHtml(p.addr_stree) + '</div>');
     if (p.operator) extraRows.push('<div><strong>Pengelola:</strong> ' + escapeHtml(p.operator) + '</div>');
     if (p.opening_ho) extraRows.push('<div><strong>Jam Buka:</strong> ' + escapeHtml(p.opening_ho) + '</div>');
+    if (p.sumber_koordinat) extraRows.push('<div><strong>Koordinat:</strong> ' + escapeHtml(p.sumber_koordinat) + '</div>');
 
     marker.bindPopup(
       '<div style="background:' + catCfg.color + ';color:#fff;padding:12px 14px;">' +
@@ -902,7 +907,7 @@
       CONFIG.desaOrder.length + ' desa (' + formatNumberID(totalLuas5DesaHa, 0) + ' Ha)';
 
     document.getElementById('subtitle-poi-count').textContent =
-      formatNumberID(totalPoints) + ' Titik (Karangtengah & Muntang)';
+      formatNumberID(totalPoints) + ' Titik (5 Desa)';
     document.getElementById('subtitle-area-poly-count').textContent =
       formatNumberID(totalAreaPoly) + ' Poligon (RW, Sawah, Makam)';
     document.getElementById('subtitle-roads-count').textContent =
