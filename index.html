@@ -132,7 +132,7 @@
           <h2 id="heading-stats" class="text-[11px] font-semibold uppercase tracking-wider ios-text-secondary">
             Ringkasan Wilayah
           </h2>
-          <span class="text-[10.5px] font-semibold ios-blue-text" id="stat-jml-desa">5 Desa</span>
+          <span class="text-[10.5px] font-semibold ios-blue-text" id="stat-jml-desa">19 Desa</span>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -152,7 +152,7 @@
           </div>
 
           <div class="ios-group ag-tilt-card p-2.5">
-            <div class="text-[10.5px] font-medium ios-text-secondary">Penduduk (5 Desa)</div>
+            <div class="text-[10.5px] font-medium ios-text-secondary">Penduduk (19 Desa)</div>
             <div class="text-[15px] font-bold tracking-tight ios-text-primary mt-0.5" id="stat-penduduk">-</div>
           </div>
         </div>
@@ -219,11 +219,11 @@
         </div>
       </section>
 
-      <!-- Daftar 5 Desa (iOS Inset Grouped List) -->
+      <!-- Daftar 19 Desa (iOS Inset Grouped List) -->
       <section aria-labelledby="heading-nav-desa">
         <div class="flex items-center justify-between px-1 mb-1.5">
           <h2 id="heading-nav-desa" class="text-[11px] font-semibold uppercase tracking-wider ios-text-secondary">
-            5 Desa Terpetakan
+            19 Desa Kecamatan Kemangkon
           </h2>
           <button
             id="btn-reset-map"
@@ -273,14 +273,34 @@
                 <i data-lucide="layers" class="w-3.5 h-3.5 text-[#34C759]"></i>
               </span>
               <div class="min-w-0">
-                <div class="text-[12.5px] font-semibold ios-text-primary truncate">Batas 5 Desa</div>
+                <div class="text-[12.5px] font-semibold ios-text-primary truncate">Batas 5 Desa Detail</div>
                 <div class="text-[10.5px] ios-text-secondary truncate">Tampil saat Zoom Out (&lt; z15.5)</div>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" class="scale-hint-badge" data-layer-zoom="desa" data-target-zoom="14" title="Tampil pada zoom &lt; 15.5 — klik untuk zoom out">&lt; z15.5</button>
-              <label class="ios-switch" aria-label="Aktifkan atau nonaktifkan batas 5 desa">
+              <label class="ios-switch" aria-label="Aktifkan atau nonaktifkan batas 5 desa detail">
                 <input type="checkbox" id="toggle-desa" checked />
+                <span class="ios-switch-track"></span>
+              </label>
+            </div>
+          </label>
+
+          <!-- Default ON: Batas 14 Desa Lainnya -->
+          <label class="ios-row flex items-center justify-between gap-2.5 px-3 py-2.5 cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-[#64748B]/15 flex items-center justify-center shrink-0">
+                <i data-lucide="map" class="w-3.5 h-3.5 text-[#64748B]"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-[12.5px] font-semibold ios-text-primary truncate">Batas 14 Desa Lainnya</div>
+                <div class="text-[10.5px] ios-text-secondary truncate">14 Batas Administrasi &amp; Penduduk</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" class="scale-hint-badge" data-layer-zoom="desaLain" data-target-zoom="13" title="Tampil pada zoom &lt; 15.5 — klik untuk zoom out">&lt; z15.5</button>
+              <label class="ios-switch" aria-label="Aktifkan atau nonaktifkan batas 14 desa lainnya">
+                <input type="checkbox" id="toggle-desa-lain" checked />
                 <span class="ios-switch-track"></span>
               </label>
             </div>
@@ -720,7 +740,7 @@
 
         <div>
           <h3 class="text-[11px] font-semibold uppercase tracking-wider ios-text-secondary mb-2">
-            Rekapitulasi 5 Desa Kecamatan Kemangkon
+            Rekapitulasi 19 Desa Kecamatan Kemangkon
           </h3>
           <div class="ios-group">
             <div class="overflow-x-auto custom-scroll">
@@ -747,11 +767,11 @@
 
         <div class="rounded-[16px] bg-[#007AFF]/10 border border-[#007AFF]/20 p-3.5 text-[11.5px] ios-text-primary leading-relaxed">
           <strong class="ios-blue-text">Catatan Data Spasial:</strong> Batas administrasi kecamatan (<code class="px-1.5 py-0.5 rounded bg-black/5 font-mono text-[10.5px]">KDCPUM: 33.03.01</code>)
-          memiliki luas resmi <strong id="modal-luas-kec">48,46 km²</strong>. Peta ini memuat <strong>5 desa terpetakan</strong>
-          (total cakupan <strong id="modal-total-cakupan">1.152,61 Ha</strong>) dengan rincian
-          <strong id="modal-total-point">59 titik (point)</strong>,
-          <strong id="modal-total-line">126 ruas (line)</strong> unik (<code class="px-1.5 py-0.5 rounded bg-black/5 font-mono text-[10.5px]">data_petaNJ_7</code> tidak dihitung ganda terhadap <code class="px-1.5 py-0.5 rounded bg-black/5 font-mono text-[10.5px]">Nama_Jalan_9</code>), dan
-          <strong id="modal-total-poly">2.865 poligon</strong> (1 kecamatan, 5 desa, 20 area/RW Karangtengah, dan 2.839 bangunan OSM).
+          memiliki luas resmi <strong id="modal-luas-kec">48,46 km²</strong>. Peta ini memuat seluruh <strong>19 desa</strong> Kecamatan Kemangkon
+          (total cakupan <strong id="modal-total-cakupan">- Ha</strong> &amp; data penduduk <strong id="modal-total-penduduk">66.233 jiwa</strong>), termasuk 5 desa dengan pemetaan detail
+          <strong id="modal-total-point">60 titik (point)</strong>,
+          <strong id="modal-total-line">207 ruas (line)</strong> unik (<code class="px-1.5 py-0.5 rounded bg-black/5 font-mono text-[10.5px]">data_petaNJ_7</code> tidak dihitung ganda terhadap <code class="px-1.5 py-0.5 rounded bg-black/5 font-mono text-[10.5px]">Nama_Jalan_9</code>), dan
+          <strong id="modal-total-poly">3.378 poligon</strong> (1 kecamatan, 19 desa, 20 area/RW Karangtengah, dan 3.338 bangunan OSM).
         </div>
       </div>
     </div>
@@ -773,10 +793,12 @@
   <script src="./data/DesaSumilir_4.js"></script>
   <script src="./data/DesaMuntang_5.js"></script>
   <script src="./data/DesaKarangtengah_6.js"></script>
+  <script src="./data/Batas14DesaLainnya_27.js"></script>
   <script src="./data/Jalan_RT_8.js"></script>
   <script src="./data/Nama_Jalan_9.js"></script>
   <script src="./data/Poly_Karangtengah_10.js"></script>
   <script src="./data/Point_Karangtengah_11.js"></script>
+  <script src="./data/areaKarangtengah_line_12.js"></script>
   <script src="./data/areaKarangtengah_point_13.js"></script>
   <script src="./data/areaKarangtengah_poly_14.js"></script>
   <script src="./data/areaMuntang_poly_15.js"></script>
@@ -793,6 +815,6 @@
   <script src="./data/areaGambarsari_poly_25.js"></script>
 
   <!-- WebGIS Application Logic -->
-  <script src="./custom_code/custom.js?v=20261226-kmk2"></script>
+  <script src="./custom_code/custom.js?v=20261230-kmk4"></script>
 </body>
 </html>

@@ -133,6 +133,27 @@ var json_areaSumilir_point_26 = {
           -7.4674802
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": null,
+        "osm_type": "nodes",
+        "amenity": "place_of_worship",
+        "office": null,
+        "name": "Masjid Sumilir",
+        "addr_stree": "Desa Sumilir, Kec. Kemangkon",
+        "opening_ho": null,
+        "operator": null,
+        "sumber_koordinat": "Point eksisting QGIS (areaSumilir_point.shp)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.357738218609,
+          -7.46963066155317
+        ]
+      }
     }
   ]
 };

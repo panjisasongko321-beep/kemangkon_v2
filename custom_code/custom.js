@@ -18,13 +18,29 @@
 
     desaOrder: ['Gambarsari', 'Kalialang', 'Karangtengah', 'Muntang', 'Sumilir'],
 
-    // Palet warna iOS System Colors untuk 5 Desa Terpetakan
+    // Palet warna iOS System Colors untuk 5 Desa Detail + 14 Desa Lainnya
     desaColors: {
+      // 5 Desa Detail
       Gambarsari: '#FF2D55',   // iOS Pink
       Kalialang: '#AF52DE',    // iOS Purple
       Karangtengah: '#007AFF', // iOS Blue
       Muntang: '#FF9500',      // iOS Orange
       Sumilir: '#34C759',      // iOS Green
+      // 14 Desa Lainnya (warna pastel/muted harmonis)
+      Bakulan: '#64748B',
+      Bokol: '#0EA5E9',
+      Jetis: '#14B8A6',
+      Karangkemiri: '#8B5CF6',
+      Kedungbenda: '#EC4899',
+      Kedunglegok: '#F59E0B',
+      Kemangkon: '#6366F1',
+      Majasem: '#10B981',
+      Majatengah: '#06B6D4',
+      Panican: '#F43F5E',
+      Pegandekan: '#84CC16',
+      Pelumutan: '#A855F7',
+      Senon: '#EAB308',
+      Toyareka: '#3B82F6',
     },
 
     // Kategori Fasilitas & POI (Point)
@@ -75,11 +91,11 @@
       },
       density: {
         label: 'Kepadatan Penduduk',
-        legendTitle: 'Kepadatan Penduduk (jiwa/km²)',
+        legendTitle: 'Kepadatan Penduduk 19 Desa (jiwa/km²)',
         colors: ['#FFF3CD', '#FFCC80', '#FF9800', '#E65100', '#B71C1C'],
-        breaks: [700, 800, 950, 1150],
-        minLabel: 'Rendah (< 700)',
-        maxLabel: 'Tinggi (≥ 1.150/km²)',
+        breaks: [800, 1100, 1400, 1800],
+        minLabel: 'Rendah (< 800)',
+        maxLabel: 'Tinggi (≥ 1.800/km²)',
       },
       buildings: {
         label: 'Sebaran Bangunan',
@@ -103,10 +119,11 @@
     roadLayerDefs: [
       { id: 'utama_kt', label: 'Jalan Utama & Sungai', desa: 'Karangtengah', varName: 'json_Nama_Jalan_9', color: '#007AFF', propName: 'NamaJalan' },
       { id: 'rt_kt', label: 'Jalan RT (Karangtengah)', desa: 'Karangtengah', varName: 'json_Jalan_RT_8', color: '#38BDF8', propName: 'JalanRT' },
-      { id: 'osm_gambarsari', label: 'Jalan Gambarsari', desa: 'Gambarsari', varName: 'json_areaGambarsari_line_23', color: '#FF2D55', propName: 'name' },
-      { id: 'osm_kalialang', label: 'Jalan Kalialang', desa: 'Kalialang', varName: 'json_areaKalialang_line_20', color: '#AF52DE', propName: 'name' },
-      { id: 'osm_muntang', label: 'Jalan Muntang', desa: 'Muntang', varName: 'json_areaMuntang_line_17', color: '#FF9500', propName: 'name' },
-      { id: 'osm_sumilir', label: 'Jalan Sumilir', desa: 'Sumilir', varName: 'json_areaSumilir_line_19', color: '#34C759', propName: 'name' },
+      { id: 'osm_kt', label: 'Jalan & Sungai OSM (KT)', desa: 'Karangtengah', varName: 'json_areaKarangtengah_line_12', color: '#2563EB', propName: 'name' },
+      { id: 'osm_gambarsari', label: 'Jalan & Sungai Gambarsari', desa: 'Gambarsari', varName: 'json_areaGambarsari_line_23', color: '#FF2D55', propName: 'name' },
+      { id: 'osm_kalialang', label: 'Jalan & Sungai Kalialang', desa: 'Kalialang', varName: 'json_areaKalialang_line_20', color: '#AF52DE', propName: 'name' },
+      { id: 'osm_muntang', label: 'Jalan & Sungai Muntang', desa: 'Muntang', varName: 'json_areaMuntang_line_17', color: '#FF9500', propName: 'name' },
+      { id: 'osm_sumilir', label: 'Jalan & Sungai Sumilir', desa: 'Sumilir', varName: 'json_areaSumilir_line_19', color: '#34C759', propName: 'name' },
     ],
 
     // Daftar layer bangunan OSM per desa
@@ -275,8 +292,12 @@
   // Area & RW Polygon Karangtengah
   const areaPolyData = window.json_Poly_Karangtengah_10 || { type: 'FeatureCollection', features: [] };
 
-  // Hitung statistik per desa
+  // Hitung statistik per desa (5 desa detail + 14 desa lainnya = 19 desa)
+  const desaLainData = window.json_Batas14DesaLainnya_27 || { type: 'FeatureCollection', features: [] };
+  const desaLainOrder = [];
+  const desaLainFeatureByName = {};
   const statsByDesa = {};
+
   CONFIG.desaOrder.forEach((nama) => {
     const fc = desaSources[nama];
     const feat = fc && fc.features && fc.features[0] ? fc.features[0] : null;
@@ -286,6 +307,7 @@
     const penduduk = Number(props.JumlahPenduduk || 0);
     statsByDesa[nama] = {
       name: nama,
+      isDetail: true,
       feature: feat,
       luasHa: areaHa,
       luasKm2: areaKm2,
@@ -299,6 +321,33 @@
       areaPolyCount: nama === 'Karangtengah' ? (areaPolyData.features || []).length : 0,
     };
   });
+
+  (desaLainData.features || []).forEach((feat) => {
+    const props = feat.properties || {};
+    const nama = props.NAMOBJ || 'Tanpa Nama';
+    desaLainOrder.push(nama);
+    desaLainFeatureByName[nama] = feat;
+    const areaHa = computePolyAreaM2(feat.geometry) / 10000;
+    const areaKm2 = areaHa / 100;
+    const penduduk = Number(props.JumlahPenduduk || 0);
+    statsByDesa[nama] = {
+      name: nama,
+      isDetail: false,
+      feature: feat,
+      luasHa: areaHa,
+      luasKm2: areaKm2,
+      penduduk: penduduk,
+      kepadatan: areaKm2 > 0 ? Math.round(penduduk / areaKm2) : 0,
+      poiCount: 0,
+      poiByCategory: {},
+      roadSegments: 0,
+      roadKm: 0,
+      buildingCount: 0,
+      areaPolyCount: 0,
+    };
+  });
+  desaLainOrder.sort();
+  const allDesaOrder = [...CONFIG.desaOrder, ...desaLainOrder];
 
   // Hitung Point per desa
   allPoiFeatures.forEach((f) => {
@@ -341,9 +390,10 @@
   const totalAreaPoly = (areaPolyData.features || []).length;
   const totalPoints = allPoiFeatures.length;
   const totalLines = totalRoadSegments;
-  const totalPolygons = 1 + CONFIG.desaOrder.length + totalAreaPoly + totalBuildings;
+  const totalPolygons = 1 + allDesaOrder.length + totalAreaPoly + totalBuildings;
   const totalPenduduk = Object.values(statsByDesa).reduce((s, x) => s + x.penduduk, 0);
-  const totalLuas5DesaHa = Object.values(statsByDesa).reduce((s, x) => s + x.luasHa, 0);
+  const totalPenduduk5Desa = CONFIG.desaOrder.reduce((s, n) => s + (statsByDesa[n] ? statsByDesa[n].penduduk : 0), 0);
+  const totalLuasAllDesaHa = Object.values(statsByDesa).reduce((s, x) => s + x.luasHa, 0);
 
   // ------------------------------------------------------------------------
   // 4. INISIALISASI PETA LEAFLET & BASEMAP
@@ -418,6 +468,7 @@
   const layerState = {
     kecamatan: true,
     desa: true,
+    desaLain: true,
     poi: true,
     areaPoly: true,
     buildings: true,
@@ -495,22 +546,77 @@
   }
 
   function getDesaStyle(desaName) {
+    const st = statsByDesa[desaName];
+    const isDetail = st ? st.isDetail : true;
     const isSel = selectedDesa === desaName;
     const fill = getChoroplethColor(desaName);
-    const stroke = activeChoropleth === 'admin' ? fill : isDarkMode() ? '#F5F5F7' : '#1C1C1E';
+    const stroke = activeChoropleth === 'admin'
+      ? (isDetail ? fill : (isDarkMode() ? '#CBD5E1' : '#64748B'))
+      : (isDarkMode() ? '#F5F5F7' : '#1C1C1E');
+
+    // Mode Bangunan/Fasilitas hanya punya data detail di 5 desa inti
+    const hasMetric =
+      activeChoropleth === 'admin' ||
+      activeChoropleth === 'density' ||
+      isDetail;
+
     return {
       color: isSel ? '#FFFFFF' : stroke,
-      weight: isSel ? 3.5 : 2,
-      opacity: isSel ? 1 : 0.9,
-      fillColor: fill,
+      weight: isSel ? 3.5 : (isDetail ? 2 : 1.2),
+      dashArray: !isDetail && activeChoropleth === 'admin' && !isSel ? '4 3' : null,
+      opacity: isSel ? 1 : (isDetail ? 0.92 : 0.72),
+      fillColor: hasMetric ? fill : (isDarkMode() ? '#334155' : '#94A3B8'),
       fillOpacity: isSel
-        ? activeChoropleth === 'admin' ? 0.34 : 0.72
-        : activeChoropleth === 'admin' ? 0.16 : 0.56,
+        ? (activeChoropleth === 'admin' ? 0.36 : 0.72)
+        : !hasMetric
+          ? 0.10
+          : activeChoropleth === 'admin'
+            ? (isDetail ? 0.20 : 0.08)
+            : (isDetail || activeChoropleth === 'density' ? 0.56 : 0.12),
     };
   }
 
   const desaLayersByName = {};
   const desaGroup = L.layerGroup().addTo(map);
+  const desaLainGroup = L.layerGroup().addTo(map);
+
+  function bindDesaInteractions(nama, lyr, isDetail) {
+    lyr.eachLayer(function (layer) {
+      const dotColor = CONFIG.desaColors[nama] || '#64748B';
+      layer.bindTooltip(
+        '<span class="desa-label-inner' + (isDetail ? '' : ' desa-label-other') + '">' +
+          '<span style="width:' + (isDetail ? 8 : 6) + 'px;height:' + (isDetail ? 8 : 6) + 'px;border-radius:9999px;background:' + dotColor + ';flex-shrink:0;"></span>' +
+          '<span>' + escapeHtml(nama) + '</span>' +
+        '</span>',
+        {
+          permanent: true,
+          direction: 'center',
+          className: 'desa-label-pill',
+        }
+      );
+
+      layer.on('mouseover', function () {
+        if (selectedDesa !== nama) {
+          layer.setStyle({
+            weight: 3,
+            fillOpacity: activeChoropleth === 'admin' ? (isDetail ? 0.30 : 0.18) : 0.68,
+          });
+        }
+        const navEl = document.querySelector('.desa-nav-item[data-desa="' + nama + '"]');
+        if (navEl) navEl.classList.add('is-map-hovered');
+      });
+      layer.on('mouseout', function () {
+        if (selectedDesa !== nama) {
+          layer.setStyle(getDesaStyle(nama));
+        }
+        const navEl = document.querySelector('.desa-nav-item[data-desa="' + nama + '"]');
+        if (navEl) navEl.classList.remove('is-map-hovered');
+      });
+      layer.on('click', function () {
+        selectDesa(nama, true);
+      });
+    });
+  }
 
   CONFIG.desaOrder.forEach((nama) => {
     const fc = desaSources[nama];
@@ -518,41 +624,22 @@
     const lyr = L.geoJSON(fc, {
       pane: 'pane-desa',
       style: () => getDesaStyle(nama),
-      onEachFeature: function (feature, layer) {
-        const dotColor = CONFIG.desaColors[nama] || '#007AFF';
-        layer.bindTooltip(
-          '<span class="desa-label-inner">' +
-            '<span style="width:8px;height:8px;border-radius:9999px;background:' + dotColor + ';flex-shrink:0;"></span>' +
-            '<span>' + escapeHtml(nama) + '</span>' +
-          '</span>',
-          {
-            permanent: true,
-            direction: 'center',
-            className: 'desa-label-pill',
-          }
-        );
-
-        layer.on('mouseover', function () {
-          if (selectedDesa !== nama) {
-            layer.setStyle({ weight: 3, fillOpacity: activeChoropleth === 'admin' ? 0.28 : 0.68 });
-          }
-          const navEl = document.querySelector('.desa-nav-item[data-desa="' + nama + '"]');
-          if (navEl) navEl.classList.add('is-map-hovered');
-        });
-        layer.on('mouseout', function () {
-          if (selectedDesa !== nama) {
-            layer.setStyle(getDesaStyle(nama));
-          }
-          const navEl = document.querySelector('.desa-nav-item[data-desa="' + nama + '"]');
-          if (navEl) navEl.classList.remove('is-map-hovered');
-        });
-        layer.on('click', function () {
-          selectDesa(nama, true);
-        });
-      },
     });
+    bindDesaInteractions(nama, lyr, true);
     desaLayersByName[nama] = lyr;
     desaGroup.addLayer(lyr);
+  });
+
+  desaLainOrder.forEach((nama) => {
+    const feat = desaLainFeatureByName[nama];
+    if (!feat) return;
+    const lyr = L.geoJSON(feat, {
+      pane: 'pane-desa',
+      style: () => getDesaStyle(nama),
+    });
+    bindDesaInteractions(nama, lyr, false);
+    desaLayersByName[nama] = lyr;
+    desaLainGroup.addLayer(lyr);
   });
 
   function refreshBoundaryStyles() {
@@ -564,7 +651,7 @@
       fillColor: isDarkMode() ? '#FFFFFF' : '#1C1C1E',
       fillOpacity: 0.03,
     });
-    CONFIG.desaOrder.forEach((nama) => {
+    allDesaOrder.forEach((nama) => {
       if (desaLayersByName[nama]) {
         desaLayersByName[nama].setStyle(getDesaStyle(nama));
       }
@@ -669,6 +756,8 @@
   function formatRoadLabel(props, propName) {
     const raw = (props && (props[propName] || props.NamaJalan || props.JalanRT || props.name)) || '';
     if (raw) return String(raw);
+    if (props && props.waterway) return 'Sungai / Saluran (' + props.waterway + ')';
+    if (props && props.railway) return 'Jalur Rel (' + props.railway + ')';
     if (props && props.highway) return 'Jalan ' + props.highway;
     return 'Ruas Jalan';
   }
@@ -679,19 +768,40 @@
     const lyr = L.geoJSON(fc, {
       pane: 'pane-roads',
       style: function (feature) {
-        const label = formatRoadLabel(feature.properties, def.propName);
-        const isRiver = /sungai/i.test(label);
-        const isUtama = /utama/i.test(label) || (feature.properties && /primary|secondary|tertiary/.test(feature.properties.highway || ''));
+        const p = feature.properties || {};
+        const label = formatRoadLabel(p, def.propName);
+        const isRiver = Boolean(p.waterway) || /sungai|kali/i.test(label);
+        const isRail = Boolean(p.railway);
+        const isUtama = /utama/i.test(label) || /primary|secondary|tertiary/.test(p.highway || '');
+        if (isRiver) {
+          return {
+            color: '#0EA5E9',
+            weight: p.waterway === 'river' ? 4.5 : 3,
+            opacity: 0.92,
+            dashArray: p.waterway === 'river' ? null : '6 4',
+          };
+        }
+        if (isRail) {
+          return {
+            color: isDarkMode() ? '#E2E8F0' : '#334155',
+            weight: 2.5,
+            opacity: 0.9,
+            dashArray: '8 5',
+          };
+        }
         return {
-          color: isRiver ? '#0EA5E9' : def.color,
-          weight: isRiver ? 4 : isUtama ? 4.2 : 2.6,
+          color: def.color,
+          weight: isUtama ? 4.2 : 2.6,
           opacity: 0.92,
-          dashArray: isRiver ? '6 4' : null,
         };
       },
       onEachFeature: function (feature, layer) {
-        const label = formatRoadLabel(feature.properties, def.propName);
-        const isRiver = /sungai/i.test(label);
+        const p = feature.properties || {};
+        const label = formatRoadLabel(p, def.propName);
+        const isRiver = Boolean(p.waterway) || /sungai|kali/i.test(label);
+        const isRail = Boolean(p.railway);
+        const headerBg = isRiver ? '#0284C7' : isRail ? '#334155' : def.color;
+        const typeLabel = isRiver ? 'Sungai / Saluran &bull; Line' : isRail ? 'Jalur Rel &bull; Line' : 'Jaringan Jalan &bull; Line';
         const lenM = computeLineLengthMeters(feature.geometry);
         layer.bindTooltip(escapeHtml(label), {
           sticky: true,
@@ -699,8 +809,8 @@
           direction: 'top',
         });
         layer.bindPopup(
-          '<div style="background:' + (isRiver ? '#0284C7' : def.color) + ';color:#fff;padding:11px 14px;">' +
-            '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.88;">' + (isRiver ? 'Sungai &bull; Line' : 'Jaringan Jalan &bull; Line') + '</div>' +
+          '<div style="background:' + headerBg + ';color:#fff;padding:11px 14px;">' +
+            '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.88;">' + typeLabel + '</div>' +
             '<div style="font-size:14.5px;font-weight:800;margin-top:2px;">' + escapeHtml(label) + '</div>' +
           '</div>' +
           '<div style="padding:11px 14px;font-size:12px;line-height:1.55;">' +
@@ -821,8 +931,9 @@
     // Batas Kecamatan selalu mengikuti switch-nya
     setLayerVisibility(kecamatanLayer, layerState.kecamatan);
 
-    // Saat zoom IN (>= 15.5): poligon desa HILANG, layer detail MUNCUL
+    // Saat zoom IN (>= 15.5): poligon 19 desa HILANG, layer detail MUNCUL
     setLayerVisibility(desaGroup, layerState.desa && !detailMode);
+    setLayerVisibility(desaLainGroup, layerState.desaLain && !detailMode);
     setLayerVisibility(poiGroup, layerState.poi && detailMode);
     setLayerVisibility(areaPolyLayer, layerState.areaPoly && detailMode);
     setLayerVisibility(buildingsGroup, layerState.buildings && detailMode);
@@ -844,6 +955,8 @@
       const key = badge.dataset.layerZoom;
       if (key === 'desa') {
         badge.classList.toggle('is-zoom-hidden', layerState.desa && detailMode);
+      } else if (key === 'desaLain') {
+        badge.classList.toggle('is-zoom-hidden', layerState.desaLain && detailMode);
       } else {
         const isChecked =
           key === 'poi'
@@ -888,7 +1001,7 @@
   // 10. RENDER STATISTIK, DAFTAR DESA, DETAIL CARD, & LEGENDA
   // ------------------------------------------------------------------------
   function renderSummaryStats() {
-    document.getElementById('stat-jml-desa').textContent = CONFIG.desaOrder.length + ' Desa';
+    document.getElementById('stat-jml-desa').textContent = allDesaOrder.length + ' Desa';
     document.getElementById('stat-luas-kec').textContent = formatNumberID(kecLuasKm2, 2) + ' km²';
     document.getElementById('stat-panjang-jalan').textContent =
       formatNumberID(totalRoadMeters / 1000, 2) + ' km';
@@ -900,10 +1013,10 @@
     document.getElementById('stat-total-poly').textContent = formatNumberID(totalPolygons) + ' Poly';
 
     document.getElementById('stat-luas-5desa').textContent =
-      CONFIG.desaOrder.length + ' desa (' + formatNumberID(totalLuas5DesaHa, 0) + ' Ha)';
+      allDesaOrder.length + ' desa (' + formatNumberID(totalLuasAllDesaHa, 0) + ' Ha)';
 
     document.getElementById('subtitle-poi-count').textContent =
-      formatNumberID(totalPoints) + ' Titik (5 Desa)';
+      formatNumberID(totalPoints) + ' Titik (5 Desa Detail)';
     document.getElementById('subtitle-area-poly-count').textContent =
       formatNumberID(totalAreaPoly) + ' Poligon (RW, Sawah, Makam)';
     document.getElementById('subtitle-roads-count').textContent =
@@ -914,29 +1027,36 @@
 
   function renderDesaNavList() {
     const container = document.getElementById('desa-nav-list');
-    container.innerHTML = CONFIG.desaOrder
-      .map((nama) => {
-        const st = statsByDesa[nama];
-        const col = CONFIG.desaColors[nama];
-        return (
-          '<button type="button" data-desa="' + escapeHtml(nama) + '" class="desa-nav-item ios-row w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-left cursor-pointer">' +
-            '<div class="flex items-center gap-2.5 min-w-0">' +
-              '<span class="w-3 h-3 rounded-full shrink-0" style="background:' + col + ';box-shadow:0 0 0 3px ' + col + '26;"></span>' +
-              '<div class="min-w-0">' +
-                '<div class="text-[12.5px] font-semibold ios-text-primary truncate">' + escapeHtml(nama) + '</div>' +
-                '<div class="text-[10.5px] ios-text-secondary truncate">' +
-                  formatNumberID(st.luasHa, 1) + ' Ha &bull; ' + formatNumberID(st.penduduk) + ' jiwa' +
-                '</div>' +
+    function rowHtml(nama) {
+      const st = statsByDesa[nama];
+      const col = CONFIG.desaColors[nama] || '#64748B';
+      const rightBadge = st.isDetail
+        ? formatNumberID(st.buildingCount) + ' bgn'
+        : formatNumberID(st.penduduk) + ' jiwa';
+      return (
+        '<button type="button" data-desa="' + escapeHtml(nama) + '" class="desa-nav-item ios-row w-full flex items-center justify-between gap-2.5 px-3 py-2 text-left cursor-pointer">' +
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + col + ';box-shadow:0 0 0 3px ' + col + '22;"></span>' +
+            '<div class="min-w-0">' +
+              '<div class="text-[12.5px] font-semibold ios-text-primary truncate">' + escapeHtml(nama) + '</div>' +
+              '<div class="text-[10.5px] ios-text-secondary truncate">' +
+                formatNumberID(st.luasHa, 1) + ' Ha &bull; ' + formatNumberID(st.penduduk) + ' jiwa' +
               '</div>' +
             '</div>' +
-            '<div class="flex items-center gap-1.5 shrink-0">' +
-              '<span class="text-[10px] font-semibold ios-text-tertiary">' + formatNumberID(st.buildingCount) + ' bgn</span>' +
-              '<i data-lucide="chevron-right" class="w-3.5 h-3.5 ios-text-tertiary"></i>' +
-            '</div>' +
-          '</button>'
-        );
-      })
-      .join('');
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<span class="text-[10px] font-semibold ios-text-tertiary">' + rightBadge + '</span>' +
+            '<i data-lucide="chevron-right" class="w-3.5 h-3.5 ios-text-tertiary"></i>' +
+          '</div>' +
+        '</button>'
+      );
+    }
+
+    container.innerHTML =
+      '<div class="px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-wider ios-text-tertiary ios-hairline-b" style="background:var(--ios-field-bg);">5 Desa Detail Lengkap</div>' +
+      CONFIG.desaOrder.map(rowHtml).join('') +
+      '<div class="px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-wider ios-text-tertiary ios-hairline-t ios-hairline-b" style="background:var(--ios-field-bg);">14 Desa Lainnya (Batas &amp; Penduduk)</div>' +
+      desaLainOrder.map(rowHtml).join('');
 
     container.querySelectorAll('.desa-nav-item').forEach((btn) => {
       const nama = btn.dataset.desa;
@@ -1037,7 +1157,7 @@
     const parts = [];
 
     if (activeChoropleth === 'admin') {
-      parts.push('<div class="text-[10px] font-semibold ios-text-tertiary uppercase tracking-wide mb-1">5 Desa (Kec. Kemangkon)</div>');
+      parts.push('<div class="text-[10px] font-semibold ios-text-tertiary uppercase tracking-wide mb-1">5 Desa Detail</div>');
       CONFIG.desaOrder.forEach((nama) => {
         parts.push(
           '<div class="flex items-center gap-2">' +
@@ -1046,6 +1166,14 @@
           '</div>'
         );
       });
+      if (layerState.desaLain) {
+        parts.push(
+          '<div class="flex items-center gap-2 pt-0.5">' +
+            '<span class="choropleth-legend-swatch" style="background:rgba(148,163,184,0.28);border-style:dashed;border-color:#64748B;"></span>' +
+            '<span class="ios-text-secondary truncate">14 Desa Lainnya (Batas)</span>' +
+          '</div>'
+        );
+      }
     } else {
       const m = CONFIG.choroplethModes[activeChoropleth];
       parts.push(
@@ -1202,7 +1330,9 @@
 
   function populateProfileModal() {
     document.getElementById('modal-luas-kec').textContent = formatNumberID(kecLuasKm2, 2) + ' km²';
-    document.getElementById('modal-total-cakupan').textContent = formatNumberID(totalLuas5DesaHa, 2) + ' Ha';
+    document.getElementById('modal-total-cakupan').textContent = formatNumberID(totalLuasAllDesaHa, 2) + ' Ha';
+    const pendEl = document.getElementById('modal-total-penduduk');
+    if (pendEl) pendEl.textContent = formatNumberID(totalPenduduk) + ' jiwa';
     document.getElementById('modal-total-point').textContent = formatNumberID(totalPoints) + ' titik (point)';
     document.getElementById('modal-total-line').textContent = formatNumberID(totalLines) + ' ruas (line)';
     document.getElementById('modal-total-poly').textContent = formatNumberID(totalPolygons) + ' poligon';
@@ -1210,9 +1340,9 @@
     const metaCards = [
       { label: 'Kode Wilayah (KDCPUM)', value: CONFIG.kdcpum },
       { label: 'Luas Kecamatan', value: formatNumberID(kecLuasKm2, 2) + ' km²' },
-      { label: 'Desa Terpetakan', value: CONFIG.desaOrder.length + ' Desa' },
-      { label: 'Total Titik (Point)', value: formatNumberID(totalPoints) + ' Titik' },
-      { label: 'Total Ruas (Line)', value: formatNumberID(totalLines) + ' Ruas (' + formatNumberID(totalRoadMeters / 1000, 2) + ' km)' },
+      { label: 'Jumlah Desa', value: allDesaOrder.length + ' Desa (5 detail)' },
+      { label: 'Total Penduduk', value: formatNumberID(totalPenduduk) + ' Jiwa' },
+      { label: 'Total Titik / Ruas', value: formatNumberID(totalPoints) + ' pt / ' + formatNumberID(totalLines) + ' ln' },
       { label: 'Total Poligon', value: formatNumberID(totalPolygons) + ' Poligon' },
     ];
     document.getElementById('modal-meta-grid').innerHTML = metaCards
@@ -1226,30 +1356,32 @@
       .join('');
 
     const tbody = document.getElementById('modal-desa-table');
-    const rows = CONFIG.desaOrder.map((nama) => {
+    const sortedAll = [...allDesaOrder].sort((a, b) => a.localeCompare(b));
+    const rows = sortedAll.map((nama) => {
       const st = statsByDesa[nama];
       return (
         '<tr class="hover:bg-black/5">' +
           '<td class="px-3 py-2 font-semibold flex items-center gap-2">' +
-            '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + CONFIG.desaColors[nama] + ';"></span>' +
+            '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + (CONFIG.desaColors[nama] || '#64748B') + ';"></span>' +
             escapeHtml(nama) +
+            (st.isDetail ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ios-field ios-blue-text">Detail</span>' : '') +
           '</td>' +
           '<td class="px-3 py-2 text-right">' + formatNumberID(st.luasHa, 2) + '</td>' +
           '<td class="px-3 py-2 text-right">' + formatNumberID(st.penduduk) + '</td>' +
           '<td class="px-3 py-2 text-right">' + formatNumberID(st.kepadatan) + '</td>' +
-          '<td class="px-3 py-2 text-right">' + formatNumberID(st.poiCount) + '</td>' +
-          '<td class="px-3 py-2 text-right">' + formatNumberID(st.roadKm, 2) + '</td>' +
-          '<td class="px-3 py-2 text-right">' + formatNumberID(st.areaPolyCount) + '</td>' +
-          '<td class="px-3 py-2 text-right">' + formatNumberID(st.buildingCount) + '</td>' +
+          '<td class="px-3 py-2 text-right">' + (st.isDetail ? formatNumberID(st.poiCount) : '-') + '</td>' +
+          '<td class="px-3 py-2 text-right">' + (st.isDetail ? formatNumberID(st.roadKm, 2) : '-') + '</td>' +
+          '<td class="px-3 py-2 text-right">' + (st.isDetail ? formatNumberID(st.areaPolyCount) : '-') + '</td>' +
+          '<td class="px-3 py-2 text-right">' + (st.isDetail ? formatNumberID(st.buildingCount) : '-') + '</td>' +
         '</tr>'
       );
     });
     rows.push(
       '<tr class="font-bold ios-hairline-t" style="background:var(--ios-field-bg);">' +
-        '<td class="px-3 py-2.5">Total 5 Desa</td>' +
-        '<td class="px-3 py-2.5 text-right">' + formatNumberID(totalLuas5DesaHa, 2) + '</td>' +
+        '<td class="px-3 py-2.5">Total ' + allDesaOrder.length + ' Desa</td>' +
+        '<td class="px-3 py-2.5 text-right">' + formatNumberID(totalLuasAllDesaHa, 2) + '</td>' +
         '<td class="px-3 py-2.5 text-right">' + formatNumberID(totalPenduduk) + '</td>' +
-        '<td class="px-3 py-2.5 text-right">' + formatNumberID(Math.round(totalPenduduk / (totalLuas5DesaHa / 100))) + '</td>' +
+        '<td class="px-3 py-2.5 text-right">' + formatNumberID(Math.round(totalPenduduk / (totalLuasAllDesaHa / 100))) + '</td>' +
         '<td class="px-3 py-2.5 text-right">' + formatNumberID(totalPoints) + '</td>' +
         '<td class="px-3 py-2.5 text-right">' + formatNumberID(totalRoadMeters / 1000, 2) + '</td>' +
         '<td class="px-3 py-2.5 text-right">' + formatNumberID(totalAreaPoly) + '</td>' +
@@ -1314,6 +1446,11 @@
   });
   document.getElementById('toggle-desa').addEventListener('change', (e) => {
     layerState.desa = e.target.checked;
+    syncScaleDependentLayers();
+    updateLegend();
+  });
+  document.getElementById('toggle-desa-lain').addEventListener('change', (e) => {
+    layerState.desaLain = e.target.checked;
     syncScaleDependentLayers();
     updateLegend();
   });
@@ -1608,12 +1745,13 @@
   // 12. LIVE SEARCH (DESA, POINT/POI, AREA/RW, & JALAN)
   // ------------------------------------------------------------------------
   const searchIndex = [];
-  CONFIG.desaOrder.forEach((nama) => {
+  allDesaOrder.forEach((nama) => {
+    const st = statsByDesa[nama];
     searchIndex.push({
-      type: 'Desa',
+      type: st.isDetail ? 'Desa Detail' : 'Desa',
       title: 'Desa ' + nama,
-      subtitle: formatNumberID(statsByDesa[nama].luasHa, 1) + ' Ha • ' + formatNumberID(statsByDesa[nama].penduduk) + ' jiwa',
-      color: CONFIG.desaColors[nama],
+      subtitle: formatNumberID(st.luasHa, 1) + ' Ha • ' + formatNumberID(st.penduduk) + ' jiwa',
+      color: CONFIG.desaColors[nama] || '#64748B',
       action: () => selectDesa(nama, true),
     });
   });
